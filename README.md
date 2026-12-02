@@ -1,114 +1,94 @@
-# 📚 SistemaBiblioteca V5
+# Sistema Biblioteca
 
-> Aplicação web desenvolvida em **ASP.NET Core MVC (.NET 8)** e **SQL Server** para controle completo de acervo, cadastro de leitores, gestão de usuários e fluxo de empréstimos e devoluções.
+Aplicação web em **ASP.NET Core MVC (.NET 8)** e **SQL Server** para gerenciar o dia a dia de uma biblioteca: cadastro de livros e categorias, registro de leitores, controle de empréstimos e um dashboard com os principais números do acervo.
 
----
+Projeto desenvolvido em dupla por **João Pedro** e **Rafael Salomão** para praticar arquitetura em camadas, ADO.NET com Stored Procedures e autenticação por cookies no .NET 8.
 
-## 📖 Sobre o Projeto
+## Sobre o projeto
 
-Este sistema foi construído com foco em boas práticas de arquitetura de software para modernizar a administração de bibliotecas. A aplicação oferece uma interface web responsiva e um painel administrativo (Dashboard) com métricas em tempo real sobre livros, leitores e status de empréstimos.
+A ideia inicial veio de um sistema de biblioteca em ASP.NET MVC clássico (canal *Código Estudiante*). Em vez de apenas copiar o projeto antigo, reestruturamos a solução do zero para **.NET 8**, organizando o código em três camadas e adaptando todas as telas, entidades e regras de negócio para português.
 
-### 💡 Inspiração e Evolução Técnica
-Este projeto teve como base inicial a lógica de negócios apresentada em um Sistema Web de Biblioteca *"Sistema Web de Biblioteca en ASP.NET MVC + C#"* (Canal *Código Estudiante*). No entanto, **a aplicação foi totalmente reestruturada e modernizada** com as seguintes melhorias:
-- **Migração de Framework:** Atualização completa do legado (.NET Framework) para **.NET 8.0 (ASP.NET Core MVC)**.
-- **Arquitetura em Camadas:** Separação clara de responsabilidades entre Apresentação (`BibliotecaWeb`), Acesso a Dados (`BibliotecaData`) e Domínio (`BibliotecaEntidades`).
-- **Padrão Repository & Injeção de Dependência:** Criação de interfaces (`ICategoriaRepositorio`, `ILivroRepositorio`, etc.) e implementações desacopladas para facilitar manutenção e testes.
-- **Autenticação Baseada em Cookies:** Implementação de segurança com `Microsoft.AspNetCore.Authentication.Cookies` para controle de sessão.
-- **Scripts de Banco Versionados:** Organização dos scripts T-SQL (`CriarTabelas.sql` e `CriarProcedimentos.sql`) diretamente na camada de dados.
+O que aplicamos na prática:
+- **Separação em 3 camadas:** domínio (`BibliotecaEntidades`), acesso a dados (`BibliotecaData`) e aplicação web (`BibliotecaWeb`).
+- **ADO.NET + Stored Procedures:** comunicação direta com o SQL Server usando `SqlConnection` / `SqlCommand` assíncronos e procedures com transações e parâmetros de saída.
+- **Repository Pattern + DI:** repositórios desacoplados por interfaces e registrados na injeção de dependência nativa do ASP.NET Core.
+- **Autenticação por Cookies:** proteção das rotas com `[Authorize]`, sessão de 20 minutos e exibição do usuário logado via `ViewComponent`.
 
----
+## O que o sistema faz
 
-## ✨ Funcionalidades
+- **Dashboard:** exibe em tempo real o total de livros cadastrados, leitores, empréstimos realizados (não cancelados) e devoluções concluídas.
+- **Livros e Categorias:** cadastro completo com controle de quantidade em estoque e geração automática de código sequencial (`LV0001`, `LV0002`...).
+- **Leitores e Usuários:** cadastro de leitores com código automático (`LT0001`...) e gerenciamento de usuários que operam o sistema.
+- **Empréstimos, Devoluções e Cancelamentos:**
+  - Busca dinâmica de leitor e livro com **Select2**.
+  - Validação de estoque disponível e **limite de até 3 empréstimos pendentes por leitor**.
+  - Baixa automática no estoque ao emprestar e reposição automática ao devolver ou cancelar.
+  - Listagem e busca rápida nas tabelas com **DataTables** e alertas com **SweetAlert2**.
 
-- **📊 Dashboard Gerencial:** Resumo visual com indicadores de total de livros, leitores cadastrados, empréstimos ativos e pendências.
-- **📚 Gestão de Livros e Categorias:** CRUD completo de títulos (com controle de estoque, código, autor e data de publicação) e categorias literárias.
-- **👥 Gestão de Leitores e Usuários:** Cadastro de leitores com geração/controle de código identificador e gerenciamento de operadores do sistema.
-- **🔄 Controle de Empréstimos e Devoluções:**
-  - Registro de retirada vinculando leitor e livro disponível.
-  - Consulta com filtros por status do empréstimo e leitor.
-  - Baixa de devolução e acompanhamento de histórico.
-- **🔐 Controle de Acesso:** Tela de login segura com autenticação por cookies.
-
----
-
-## 🏗️ Arquitetura e Estrutura da Solução
-
-A solução `SistemaBiblioteca` está dividida em **3 projetos principais**:
+## Estrutura da solução
 
 ```text
 SistemaBiblioteca/
-├── 📁 BibliotecaEntidades/       # Camada de Domínio (Entidades e DTOs)
-│   ├── 📁 DTOs/
-│   ├── Categoria.cs
-│   ├── Emprestimo.cs
-│   ├── Leitor.cs
-│   ├── Livro.cs
-│   └── Usuario.cs
-│
-├── 📁 BibliotecaData/            # Camada de Acesso a Dados (Repository Pattern)
-│   ├── 📁 Configuracao/          # Gerenciamento da ConnectionString
-│   ├── 📁 Operacoes/             # Interfaces (ILivroRepositorio, IEmprestimoRepositorio, etc.)
-│   ├── 📁 Implementacao/         # Implementações ADO.NET / Stored Procedures
-│   └── 📁 Scripts/               # Scripts SQL para criação do banco
+├── BibliotecaEntidades/       # Entidades de domínio e DashboardDTO
+├── BibliotecaData/            # ConnectionStrings, interfaces (Operacoes/), repositórios ADO.NET e scripts SQL
+│   └── Scripts/
 │       ├── CriarTabelas.sql
 │       └── CriarProcedimentos.sql
-│
-└── 📁 BibliotecaWeb/             # Camada de Apresentação (ASP.NET Core MVC .NET 8)
-    ├── 📁 Controllers/           # Controladores MVC
-    ├── 📁 Models/                # ViewModels
-    ├── 📁 ViewComponents/        # Componentes reutilizáveis de UI
-    ├── 📁 Views/                 # Páginas Razor (Acesso, Categoria, Dashboard, Emprestimo, Leitor, Livro, Usuario)
-    ├── 📁 wwwroot/               # Arquivos estáticos (CSS, JS, bibliotecas front-end)
-    ├── appsettings.json          # Configurações e String de Conexão
-    └── Program.cs                # Configuração de serviços, DI e pipeline HTTP
+└── BibliotecaWeb/             # ASP.NET Core MVC (.NET 8)
+    ├── Controllers/           # Acesso, Categoria, Emprestimo, Erro, Home, Leitor, Livro, Usuario
+    ├── Models/                # ViewModels (VMUsuarioLogin, ErrorViewModel)
+    ├── ViewComponents/        # MenuUsuarioComponent
+    ├── Views/                 # Páginas Razor (Acesso, Categoria, Emprestimo, Erro, Home, Leitor, Livro, Shared, Usuario)
+    ├── wwwroot/               # CSS, JS por tela (wwwroot/Views/*) e libs (Bootstrap, DataTables, Select2, SweetAlert2)
+    ├── appsettings.json
+    └── Program.cs
 ```
 
----
+## Tecnologias
 
-## 🛠️ Tecnologias Utilizadas
+- **Back-end:** C#, .NET 8, ASP.NET Core MVC, ADO.NET (`System.Data.SqlClient`)
+- **Banco de dados:** SQL Server (T-SQL e Stored Procedures)
+- **Front-end:** Razor Views, Bootstrap 5, jQuery, DataTables, Select2 e SweetAlert2
 
-- **Back-end:** C#, .NET 8.0, ASP.NET Core MVC
-- **Banco de Dados:** Microsoft SQL Server (T-SQL & Stored Procedures)
-- **Front-end:** HTML5, CSS3, JavaScript, Razor Views
-- **Segurança:** ASP.NET Core Cookie Authentication
-
----
-
-## 🚀 Como Executar o Projeto
+## Como rodar localmente
 
 ### Pré-requisitos
-- [.NET 8.0 SDK](https://microsoft.com)
-- [SQL Server](https://microsoft.com) (Express ou Developer) e SSMS
-- Visual Studio 2022 (ou superior) / VS Code
+- [.NET 8 SDK](https://dotnet.microsoft.com/pt-br/download/dotnet/8.0)
+- SQL Server (Express ou Developer) e SSMS
 
-### Passo 1: Configurar o Banco de Dados
-1. Abra o **SQL Server Management Studio (SSMS)** e conecte-se à sua instância local.
-2. Navegue até a pasta `BibliotecaData/Scripts/` neste repositório.
-3. Execute primeiro o script **`CriarTabelas.sql`** para gerar o banco de dados `DBBiblioteca` e suas tabelas.
-4. Em seguida, execute o script **`CriarProcedimentos.sql`** para criar todas as *Stored Procedures* utilizadas pelos repositórios.
+### 1. Criar o banco de dados
+1. Conecte-se à sua instância local no **SQL Server Management Studio (SSMS)**.
+2. Execute o script `BibliotecaData/Scripts/CriarTabelas.sql` para criar o banco `DBBiblioteca`, as tabelas e os dados iniciais.
+3. Em seguida, execute `BibliotecaData/Scripts/CriarProcedimentos.sql` para criar todas as Stored Procedures.
 
-### Passo 2: Configurar a String de Conexão
-1. Abra o arquivo `BibliotecaWeb/appsettings.json`.
-2. Ajuste o parâmetro `Data Source` em `StringConexaoSQL` para apontar para o nome do seu servidor SQL Server local:
+### 2. Ajustar a string de conexão
+No arquivo `BibliotecaWeb/appsettings.json`, altere o `Data Source` em `StringConexaoSQL` para o nome da sua instância do SQL Server:
 
 ```json
 "ConnectionStrings": {
   "StringConexaoSQL": "Data Source=SEU_SERVIDOR\\SQLEXPRESS;Initial Catalog=DBBiblioteca;Integrated Security=True;TrustServerCertificate=True;"
 }
 ```
-*(Nota: Caso utilize SQL Server em versões recentes, manter `TrustServerCertificate=True;` evita erros de certificado SSL local).*
 
-### Passo 3: Executar a Aplicação
-1. Abra a solução **`SistemaBiblioteca.sln`** no Visual Studio.
-2. Defina **`BibliotecaWeb`** como projeto de inicialização (*Set as Startup Project*).
-3. Pressione **`F5`** (ou execute `dotnet run --project BibliotecaWeb` pelo terminal).
+### 3. Executar
+Pelo Visual Studio, defina `BibliotecaWeb` como projeto de inicialização e pressione `F5`, ou rode pelo terminal na raiz da solução:
+
+```bash
+dotnet run --project BibliotecaWeb
+```
+
+**Acesso padrão criado pelo script inicial:**
+- **Usuário:** `Admin`
+- **Senha:** `123`
+
+## Melhorias futuras
+
+- Aplicar hash de senhas no cadastro e login de usuários.
+- Adicionar data prevista de devolução e alerta para empréstimos em atraso.
+- Migrar de `System.Data.SqlClient` para `Microsoft.Data.SqlClient` e adicionar testes unitários nos Controllers.
 
 ---
 
-## 📄 Licença
+Este projeto foi desenvolvido para fins de estudo (TCC) e portfólio.
 
-Este projeto foi desenvolvido para fins de estudo e portfólio. Sinta-se à vontade para explorar o código e contribuir!
-
----
-
-Desenvolvido por **João Pedro e Rafael Salomão** 🚀 |
+Desenvolvido por João Pedro e Rafael Salomão!
