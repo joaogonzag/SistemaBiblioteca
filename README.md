@@ -2,11 +2,6 @@
 
 > Aplicação web desenvolvida em **ASP.NET Core MVC (.NET 8)** e **SQL Server** para controle completo de acervo, cadastro de leitores, gestão de usuários e fluxo de empréstimos e devoluções.
 
-![.NET]
-![C#]
-![SQL Server]
-![JavaScript]
-
 ---
 
 ## 📖 Sobre o Projeto
