@@ -89,6 +89,4 @@ dotnet run --project BibliotecaWeb
 
 ---
 
-Este projeto foi desenvolvido para fins de estudo (TCC) e portfólio.
-
-Desenvolvido por João Pedro e Rafael Salomão!
+Este projeto foi desenvolvido em 2023/2024 para fins de estudo (TCC) e portfólio.
