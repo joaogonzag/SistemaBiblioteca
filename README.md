@@ -2,10 +2,10 @@
 
 > Aplicação web desenvolvida em **ASP.NET Core MVC (.NET 8)** e **SQL Server** para controle completo de acervo, cadastro de leitores, gestão de usuários e fluxo de empréstimos e devoluções.
 
-![.NET](https://shields.io)
-![C#](https://shields.io)
-![SQL Server](https://shields.io)
-![JavaScript](https://shields.io)
+![.NET]
+![C#]
+![SQL Server]
+![JavaScript]
 
 ---
 
