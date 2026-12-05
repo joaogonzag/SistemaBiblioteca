@@ -30,14 +30,14 @@
                                             <label for="inputEmail">Nome de Usuário</label>
                                         </div>
                                         <div class="form-floating mb-3">
-                                            <input class="form-control" type="password" placeholder="Contraseña" asp-for="Senha" required />
+                                            <input class="form-control" type="password" placeholder="Senha" asp-for="Senha" required />
                                             <label for="inputPassword">Senha</label>
                                         </div>
-                                        @if (ViewData["Mensaje"] != null)
+                                        @if (ViewData["Message"] != null)
                                         {
                                             <div class="form-group">
                                                 <div class="alert alert-danger" role="alert">
-                                                    @ViewData["Mensaje"]
+                                                    @ViewData["Message"]
                                                 </div>
                                             </div>
                                         }
